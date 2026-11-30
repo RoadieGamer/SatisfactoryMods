@@ -6,7 +6,6 @@
 #include "Async/Async.h"
 #include "Buildables/FGBuildable.h"
 #include "Buildables/FGBuildablePipeline.h"
-#include "Buildables/FGBuildablePipelinePump.h"
 #include "FGFluidIntegrantInterface.h"
 #include "FGPipeConnectionComponent.h"
 #include "FGPipeNetwork.h"
@@ -83,10 +82,8 @@ void FFluidAppearanceObserver::RegisterHooks() {
                                  GetMutableDefault<AFGBuildablePipeline>(),
                                  [](AFGBuildablePipeline* Pipe) { EnqueueBuildable(Pipe); });
 
-  SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGBuildablePipelinePump::OnFluidDescriptorSet,
-                                 GetMutableDefault<AFGBuildablePipelinePump>(),
-                                 [](AFGBuildablePipelinePump* Pump) { EnqueueBuildable(Pump); });
-
+  // Observe pumps through their connections. Registering the pump-specific
+  // OnFluidDescriptorSet hook crashes on CL 520140.
   SUBSCRIBE_METHOD_AFTER(
       UFGPipeConnectionComponent::SetFluidDescriptor,
       [](UFGPipeConnectionComponent* Conn, TSubclassOf<UFGItemDescriptor> /*Desc*/) {
